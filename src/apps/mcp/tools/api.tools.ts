@@ -1,7 +1,7 @@
 import { WAHASelf } from '@waha/apps/app_sdk/waha/WAHASelf';
 import { McpController } from '@waha/apps/mcp/decorators/controller';
 import { Tool } from '@waha/apps/mcp/decorators/tool';
-import { APIInput } from '@waha/apps/mcp/tools/api.zod';
+import { APIInput, isLocalApiPath } from '@waha/apps/mcp/tools/api.zod';
 import { Auth } from '@waha/core/auth/config';
 import { z } from 'zod';
 
@@ -54,6 +54,9 @@ export class ApiTools extends McpController {
     },
   })
   async call({ path, method, body }: z.infer<typeof APIInput>) {
+    if (!isLocalApiPath(path)) {
+      throw new Error('Only local /api/ paths are allowed');
+    }
     return this.textRequest({
       method: method,
       url: path,
