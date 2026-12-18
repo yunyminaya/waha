@@ -10,7 +10,7 @@ permissions:
 jobs:
   noweb:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - name: Build the NOWEB image without a browser
@@ -19,7 +19,6 @@ jobs:
             --build-arg USE_BROWSER=none \
             --build-arg WHATSAPP_DEFAULT_ENGINE=NOWEB \
             -t waha-unelora:noweb .
-          docker run --rm --entrypoint node waha-unelora:noweb -e "require('/app/dist/main.js') && 0" >/dev/null 2>&1 || true
           docker image inspect waha-unelora:noweb --format '{{.Size}}'
           docker save waha-unelora:noweb | gzip -1 > waha-unelora-noweb.tar.gz
           sha256sum waha-unelora-noweb.tar.gz | tee waha-unelora-noweb.tar.gz.sha256
