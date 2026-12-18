@@ -4,7 +4,7 @@ import { Agent as HttpsAgent } from 'https';
 import * as UserAgent from 'user-agents';
 
 const InsecureHttpsAgent = new HttpsAgent({
-  rejectUnauthorized: false,
+  rejectUnauthorized: true,
 });
 
 export async function fetchBuffer(url: string): Promise<Buffer> {

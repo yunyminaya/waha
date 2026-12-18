@@ -1,0 +1,31 @@
+name: Unelora image
+
+on:
+  push:
+    branches: [fix/mcp-api-call-local-only]
+
+permissions:
+  contents: read
+
+jobs:
+  noweb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the NOWEB image without a browser
+        run: |
+          docker build --target release \
+            --build-arg USE_BROWSER=none \
+            --build-arg WHATSAPP_DEFAULT_ENGINE=NOWEB \
+            -t waha-unelora:noweb .
+          docker image inspect waha-unelora:noweb --format '{{.Size}}'
+          docker save waha-unelora:noweb | gzip -1 > waha-unelora-noweb.tar.gz
+          sha256sum waha-unelora-noweb.tar.gz | tee waha-unelora-noweb.tar.gz.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: waha-unelora-noweb
+          path: |
+            waha-unelora-noweb.tar.gz
+            waha-unelora-noweb.tar.gz.sha256
+          retention-days: 7
